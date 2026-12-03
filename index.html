@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BSC Asset & Rental Management</title>
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- FontAwesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- SweetAlert2 -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+  <style>
+    :root {
+      --primary-color: #4f46e5;
+      --primary-hover: #4338ca;
+      --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+      --glass-bg: rgba(255, 255, 255, 0.95);
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+    }
+
+    body { 
+      font-family: 'Plus Jakarta Sans', sans-serif; 
+      background: var(--bg-gradient);
+      min-height: 100vh;
+      margin: 0;
+      color: var(--text-main);
+    }
+
+    /* --- ANIMASI & GLASSMORPHISM --- */
+    .glass-panel {
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 24px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    }
+
+    /* --- LOGIN SECTION --- */
+    .login-wrapper {
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .login-card {
+      width: 100%;
+      max-width: 420px;
+      padding: 40px;
+    }
+    .login-icon {
+      width: 70px; height: 70px;
+      background: var(--primary-color);
+      color: white;
+      border-radius: 20px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 30px;
+      margin: 0 auto 20px auto;
+      box-shadow: 0 10px 20px rgba(79, 70, 229, 0.3);
+    }
+    .form-control-modern {
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-weight: 500;
+      transition: all 0.3s;
+    }
+    .form-control-modern:focus {
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
+      background: white;
+    }
+    .btn-primary-modern {
+      background: var(--primary-color);
+      border: none;
+      border-radius: 12px;
+      padding: 14px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      transition: all 0.3s;
+      box-shadow: 0 8px 16px rgba(79, 70, 229, 0.3);
+    }
+    .btn-primary-modern:hover {
+      background: var(--primary-hover);
+      transform: translateY(-2px);
+    }
+
+    /* --- DASHBOARD SECTION --- */
+    .dashboard-wrapper {
+      display: none;
+      padding: 30px 20px;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+    .top-navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 30px;
+      margin-bottom: 30px;
+    }
+    
+    /* Statistik Cards */
+    .stat-card {
+      padding: 24px;
+      border-radius: 20px;
+      color: white;
+      position: relative;
+      overflow: hidden;
+    }
+    .stat-card-1 { background: linear-gradient(135deg, #3b82f6, #2563eb); }
+    .stat-card-2 { background: linear-gradient(135deg, #f59e0b, #d97706); }
+    .stat-card-3 { background: linear-gradient(135deg, #10b981, #059669); }
+    .stat-icon {
+      position: absolute;
+      right: -10px; bottom: -10px;
+      font-size: 80px;
+      opacity: 0.2;
+      transform: rotate(-15deg);
+    }
+
+    /* Tabel Modern */
+    .table-container {
+      padding: 25px;
+    }
+    .search-box {
+      position: relative;
+      max-width: 350px;
+      width: 100%;
+    }
+    .search-box i {
+      position: absolute;
+      left: 16px; top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+    }
+    .search-input {
+      padding-left: 45px;
+      border-radius: 50px;
+      border: 2px solid #e2e8f0;
+      background: #f8fafc;
+      font-size: 14px;
+      height: 48px;
+    }
+    .search-input:focus {
+      border-color: var(--primary-color);
+      background: white;
+      box-shadow: none;
+    }
+    .table th {
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-size: 12px;
+      letter-spacing: 1px;
+      border-bottom: 2px solid #e2e8f0;
+      padding: 16px;
+    }
+    .table td {
+      padding: 16px;
+      vertical-align: middle;
+      border-bottom: 1px solid #e2e8f0;
+      font-weight: 500;
+    }
+    .badge-modern {
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 12px;
+    }
+    .badge-danger { background: #fee2e2; color: #dc2626; }
+    .badge-warning { background: #fef3c7; color: #d97706; }
+    .badge-success { background: #d1fae5; color: #059669; }
+
+    /* Modal Modern */
+    .modal-content { border-radius: 20px; border: none; }
+    .modal-header { border-bottom: 1px solid #e2e8f0; padding: 24px 30px; }
+    .modal-body { padding: 30px; }
+    .modal-footer { border-top: 1px solid #e2e8f0; padding: 20px 30px; }
+  </style>
+</head>
+<body>
+
+  <!-- ================= HALAMAN LOGIN ================= -->
+  <div class="login-wrapper" id="loginSection">
+    <div class="glass-panel login-card">
+      <div class="text-center mb-4">
+        <div class="login-icon">
+          <i class="fa-solid fa-cubes-stacked"></i>
+        </div>
+        <h3 class="fw-bold" style="color: var(--text-main);">BSC Asset Rental</h3>
+        <p class="text-muted">Portal Manajemen Penyewaan & Inventaris</p>
+      </div>
+      
+      <div class="mb-4">
+        <label class="form-label text-muted fw-semibold">ID Karyawan / Username</label>
+        <input type="text" class="form-control form-control-modern" id="username" placeholder="Masukkan ID Anda">
+      </div>
+      <div class="mb-4">
+        <label class="form-label text-muted fw-semibold">Kata Sandi</label>
+        <input type="password" class="form-control form-control-modern" id="password" placeholder="••••••••">
+      </div>
+      <button class="btn btn-primary-modern w-100 text-white" onclick="prosesLogin()">
+        Masuk ke Sistem <i class="fa-solid fa-arrow-right-to-bracket ms-2"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- ================= HALAMAN DASHBOARD ================= -->
+  <div class="dashboard-wrapper" id="dashboardSection">
+    
+    <!-- Navbar Atas -->
+    <div class="glass-panel top-navbar">
+      <div class="d-flex align-items-center gap-3">
+        <div class="bg-primary text-white rounded-3 p-2 d-flex align-items-center justify-content-center" style="width: 45px; height: 45px;">
+          <i class="fa-solid fa-cubes-stacked fs-5"></i>
+        </div>
+        <div>
+          <h5 class="mb-0 fw-bold">Asset Monitoring</h5>
+          <small class="text-muted">Sistem Penyewaan Terpusat</small>
+        </div>
+      </div>
+      <div>
+        <button class="btn btn-primary fw-bold px-4 py-2 rounded-pill shadow-sm me-2" onclick="bukaModalTambah()">
+          <i class="fa-solid fa-plus me-1"></i> Buat Penyewaan Baru
+        </button>
+        <button class="btn btn-light fw-bold px-4 py-2 rounded-pill" onclick="prosesLogout()">
+          <i class="fa-solid fa-power-off text-danger"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Kartu Statistik -->
+    <div class="row g-4 mb-4">
+      <div class="col-md-4">
+        <div class="stat-card stat-card-1 shadow-lg">
+          <h6 class="text-white-50 text-uppercase fw-bold mb-1">Total Disewakan</h6>
+          <h2 class="fw-bold mb-0" id="statTotal">0</h2>
+          <span class="small text-white-50">Unit sedang di luar</span>
+          <i class="fa-solid fa-box stat-icon"></i>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="stat-card stat-card-2 shadow-lg">
+          <h6 class="text-white-50 text-uppercase fw-bold mb-1">Jatuh Tempo (Overdue)</h6>
+          <h2 class="fw-bold mb-0" id="statOverdue">0</h2>
+          <span class="small text-white-50">Perlu ditagih segera</span>
+          <i class="fa-solid fa-triangle-exclamation stat-icon"></i>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="stat-card stat-card-3 shadow-lg">
+          <h6 class="text-white-50 text-uppercase fw-bold mb-1">Unit Aman</h6>
+          <h2 class="fw-bold mb-0" id="statAman">0</h2>
+          <span class="small text-white-50">Masih dalam masa sewa</span>
+          <i class="fa-solid fa-shield-check stat-icon"></i>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabel Data -->
+    <div class="glass-panel table-container">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h5 class="fw-bold mb-0">Daftar Penyewaan Aktif</h5>
+        
+        <!-- Search Box Modern -->
+        <div class="search-box">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" class="form-control search-input" id="searchInput" placeholder="Cari No DN, Nama, atau Barang..." onkeyup="filterData()">
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead>
+            <tr>
+              <th>No. DN</th>
+              <th>Informasi Barang</th>
+              <th>Penyewa (Peminjam)</th>
+              <th>Batas Waktu</th>
+              <th>Status</th>
+              <th class="text-end">Aksi Manajemen</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody">
+            <tr><td colspan="6" class="text-center py-5 text-muted"><div class="spinner-border text-primary mb-3"></div><br>Menyinkronkan data aset...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL TAMBAH PENYEWAAN ================= -->
+  <div class="modal fade" id="modalTambah" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold"><i class="fa-solid fa-file-contract text-primary me-2"></i>Formulir Penyewaan Baru</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label text-muted fw-semibold">Nomor Delivery Note (DN)</label>
+              <input type="text" class="form-control form-control-modern" id="inputDN" placeholder="Contoh: 12345">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label text-muted fw-semibold">Pilih Aset (UPN)</label>
+              <select class="form-select form-control-modern" id="inputUPN" onchange="updateBarangInfo()">
+                <option value="">-- Pilih Aset --</option>
+              </select>
+            </div>
+            <div class="col-12">
+              <label class="form-label text-muted fw-semibold">Deskripsi & Batch</label>
+              <input type="text" class="form-control form-control-modern bg-light" id="inputDesc" readonly>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label text-muted fw-semibold">Jumlah (Box)</label>
+              <input type="number" class="form-control form-control-modern" id="inputQty" min="1" value="1">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label text-muted fw-semibold">Tanggal Jatuh Tempo Sewa</label>
+              <input type="date" class="form-control form-control-modern" id="inputTgl">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label text-muted fw-semibold">Nama Penyewa / Instansi</label>
+              <input type="text" class="form-control form-control-modern" id="inputPeminjam" placeholder="Nama PT / Orang">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label text-muted fw-semibold">Email Penyewa</label>
+              <input type="email" class="form-control form-control-modern" id="inputEmail" placeholder="email@perusahaan.com">
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light fw-bold px-4" data-bs-dismiss="modal">Batal</button>
+          <button type="button" class="btn btn-primary fw-bold px-4" onclick="simpanDataBaru()">Simpan & Proses Sewa</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap Bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  
+  <script>
+    // URL API ANDA (Pastikan ini link /exec yang benar)
+    const API_URL = "https://script.google.com/macros/s/AKfycby1KDNT1NjC27zKI-Z4vi-Y2W7hCjTHBndcA-puBeO3Q37hgbC6RWsogDv_eR1MB1R0nQ/exec";
+    
+    let masterBarang = [];
+    let allDataTransaksi = []; // Menyimpan data asli untuk fitur search
+    let modalTambah;
+
+    // --- 1. LOGIKA LOGIN ---
+    function prosesLogin() {
+      const user = document.getElementById('username').value;
+      const pass = document.getElementById('password').value;
+      
+      if(!user || !pass) return Swal.fire('Peringatan', 'Isi ID dan Kata Sandi Anda!', 'warning');
+
+      Swal.fire({ title: 'Memverifikasi...', allowOutsideClick: false, didOpen: () => { Swal.showLoading() } });
+      
+      fetch(API_URL + "?action=login", {
+        method: 'POST',
+        body: JSON.stringify({ username: user, password: pass })
+      })
+      .then(res => res.json())
+      .then(res => {
+        if(res.status === "success") {
+          Swal.fire({ icon: 'success', title: 'Akses Diberikan', text: 'Selamat datang di Dashboard Manajemen.', timer: 1500, showConfirmButton: false });
+          document.getElementById('loginSection').style.display = 'none';
+          document.getElementById('dashboardSection').style.display = 'block';
+          loadData();
+          loadMasterBarang();
+        } else {
+          Swal.fire('Akses Ditolak', res.message, 'error');
+        }
+      });
+    }
+
+    function prosesLogout() {
+      Swal.fire({
+        title: 'Akhiri Sesi?', text: "Anda akan keluar dari sistem manajemen.", icon: 'warning',
+        showCancelButton: true, confirmButtonColor: '#dc2626', confirmButtonText: 'Ya, Keluar'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          document.getElementById('dashboardSection').style.display = 'none';
+          document.getElementById('loginSection').style.display = 'flex';
+          document.getElementById('username').value = '';
+          document.getElementById('password').value = '';
+        }
+      });
+    }
+
+    // --- 2. TARIK DATA & KALKULASI STATISTIK ---
+    function loadData() {
+      const tbody = document.getElementById('tableBody');
+      tbody.innerHTML = '<tr><td colspan="6" class="text-center py-5"><div class="spinner-border text-primary mb-3"></div><br>Menyinkronkan data aset...</td></tr>';
+
+      fetch(API_URL + "?action=getData").then(res => res.json()).then(data => {
+        allDataTransaksi = data;
+        renderTable(allDataTransaksi);
+        hitungStatistik(allDataTransaksi);
+      });
+    }
+
+    function hitungStatistik(data) {
+      let total = data.length;
+      let overdue = 0;
+      let aman = 0;
+      let today = new Date(); today.setHours(0,0,0,0);
+
+      data.forEach(item => {
+        let dueDate = new Date(item.lamaPinjam);
+        if (dueDate < today) overdue++;
+        else aman++;
+      });
+
+      document.getElementById('statTotal').innerText = total;
+      document.getElementById('statOverdue').innerText = overdue;
+      document.getElementById('statAman').innerText = aman;
+    }
+
+    function renderTable(data) {
+      const tbody = document.getElementById('tableBody');
+      tbody.innerHTML = '';
+      
+      if(data.length === 0) {
+        return tbody.innerHTML = '<tr><td colspan="6" class="text-center py-5 text-muted"><i class="fa-solid fa-folder-open fs-1 mb-3 opacity-50"></i><br>Tidak ada aset yang sedang disewakan saat ini.</td></tr>';
+      }
+
+      data.forEach(item => {
+        let badgeClass = "badge-modern badge-success";
+        let statusText = "Aman";
+        let today = new Date(); today.setHours(0,0,0,0);
+        let dueDate = new Date(item.lamaPinjam);
+        
+        if (dueDate < today) {
+          badgeClass = "badge-modern badge-danger";
+          statusText = "Overdue";
+        } else if (dueDate.getTime() === today.getTime()) {
+          badgeClass = "badge-modern badge-warning";
+          statusText = "Jatuh Tempo";
+        }
+
+        tbody.innerHTML += `<tr>
+          <td><span class="fw-bold text-primary">#${item.dn}</span></td>
+          <td>
+            <div class="fw-bold text-dark">${item.description}</div>
+            <small class="text-muted"><i class="fa-solid fa-barcode me-1"></i> ${item.upn} | Batch: ${item.batch}</small>
+          </td>
+          <td>
+            <div class="fw-semibold">${item.peminjam}</div>
+            <small class="text-muted"><i class="fa-solid fa-envelope me-1"></i> ${item.email}</small>
+          </td>
+          <td><i class="fa-regular fa-calendar-xmark text-danger me-1"></i> ${item.lamaPinjam}</td>
+          <td><span class="${badgeClass}">${statusText}</span></td>
+          <td class="text-end">
+            <button class="btn btn-outline-success btn-sm fw-bold px-3 rounded-pill" onclick="konfirmasiKembali(${item.rowId}, '${item.description}')">
+              <i class="fa-solid fa-rotate-left me-1"></i> Tarik Kembali
+            </button>
+          </td>
+        </tr>`;
+      });
+    }
+
+    // --- 3. FITUR PENCARIAN (SEARCH) ---
+    function filterData() {
+      let keyword = document.getElementById('searchInput').value.toLowerCase();
+      let filteredData = allDataTransaksi.filter(item => {
+        return item.dn.toLowerCase().includes(keyword) || 
+               item.description.toLowerCase().includes(keyword) || 
+               item.peminjam.toLowerCase().includes(keyword) ||
+               item.upn.toLowerCase().includes(keyword);
+      });
+      renderTable(filteredData);
+    }
+
+    // --- 4. MASTER BARANG (DROPDOWN) ---
+    function loadMasterBarang() {
+      fetch(API_URL + "?action=getMasterBarang").then(res => res.json()).then(data => {
+        masterBarang = data;
+        const select = document.getElementById('inputUPN');
+        select.innerHTML = '<option value="">-- Pilih Aset yang Disewa --</option>';
+        data.forEach(brg => {
+          select.innerHTML += `<option value="${brg.upn}">${brg.upn} - ${brg.description}</option>`;
+        });
+      });
+    }
+
+    function updateBarangInfo() {
+      const upn = document.getElementById('inputUPN').value;
+      const barang = masterBarang.find(b => b.upn === upn);
+      document.getElementById('inputDesc').value = barang ? `${barang.description} (Batch: ${barang.batch})` : '';
+    }
+
+    // --- 5. TAMBAH DATA BARU ---
+    function bukaModalTambah() {
+      modalTambah = new bootstrap.Modal(document.getElementById('modalTambah'));
+      document.getElementById('inputDN').value = '';
+      document.getElementById('inputUPN').value = '';
+      document.getElementById('inputDesc').value = '';
+      document.getElementById('inputQty').value = '1';
+      document.getElementById('inputTgl').value = '';
+      document.getElementById('inputPeminjam').value = '';
+      document.getElementById('inputEmail').value = '';
+      modalTambah.show();
+    }
+
+    function simpanDataBaru() {
+      const upn = document.getElementById('inputUPN').value;
+      const barang = masterBarang.find(b => b.upn === upn);
+      
+      const data = {
+        dn: document.getElementById('inputDN').value,
+        upn: upn,
+        description: barang ? barang.description : '',
+        batch: barang ? barang.batch : '',
+        qtyBox: document.getElementById('inputQty').value,
+        peminjam: document.getElementById('inputPeminjam').value,
+        email: document.getElementById('inputEmail').value,
+        lamaPinjam: document.getElementById('inputTgl').value
+      };
+
+      if(!data.dn || !data.upn || !data.peminjam || !data.lamaPinjam) {
+        return Swal.fire('Data Belum Lengkap', 'Harap isi semua kolom formulir penyewaan!', 'warning');
+      }
+
+      Swal.fire({ title: 'Memproses Sewa...', allowOutsideClick: false, didOpen: () => { Swal.showLoading() } });
+      
+      fetch(API_URL + "?action=create", { method: 'POST', body: JSON.stringify(data) })
+      .then(res => res.json())
+      .then(res => {
+        if(res.status === "success") {
+          modalTambah.hide();
+          Swal.fire('Berhasil!', 'Aset berhasil dicatat dalam sistem penyewaan.', 'success');
+          loadData(); 
+        } else {
+          Swal.fire('Gagal', res.message, 'error');
+        }
+      });
+    }
+
+    // --- 6. TARIK KEMBALI BARANG ---
+    function konfirmasiKembali(rowId, namaBarang) {
+      Swal.fire({
+        title: 'Konfirmasi Penarikan',
+        html: `Apakah aset <b>"${namaBarang}"</b> sudah kembali ke gudang dengan kondisi baik?`,
+        icon: 'question', showCancelButton: true,
+        confirmButtonColor: '#10b981', confirmButtonText: 'Ya, Tarik Kembali'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          Swal.fire({ title: 'Memproses...', allowOutsideClick: false, didOpen: () => { Swal.showLoading() } });
+          fetch(API_URL + "?action=kembalikan", { method: 'POST', body: JSON.stringify({ rowId: rowId }) })
+          .then(res => res.json())
+          .then(res => {
+            if(res.status === "success") {
+              Swal.fire('Selesai!', 'Aset telah dikembalikan dan stok diperbarui.', 'success');
+              loadData();
+            } else {
+              Swal.fire('Gagal', res.message, 'error');
+            }
+          });
+        }
+      });
+    }
+  </script>
+</body>
+</html>
